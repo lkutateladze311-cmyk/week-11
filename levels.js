@@ -140,6 +140,149 @@ window.LUMALineLevels = [
       { x: 5350, y: 284 },
       { x: 6500, y: 290 }
     ]
+  },
+  {
+    name: "Cinderworks",
+    subtitle: "The ember circuit",
+    bpm: 136,
+    speed: 340,
+    beats: 44,
+    palette: {
+      skyTop: "#201927",
+      skyMid: "#3b2b3a",
+      skyBottom: "#4a3b46",
+      skyline: ["#312537", "#2a2435", "#242134"],
+      ground: "#1c1826",
+      accent: "#ffbf78",
+      hazard: "#ff7188",
+      hazardEdge: "#ffd0a1",
+      block: "#79d4c6",
+      blockEdge: "#b8fff0",
+      star: "#f4d8ac"
+    },
+    obstacles: [
+      { x: 620, type: "spike" },
+      { x: 990, type: "block" },
+      { x: 1370, type: "drone" },
+      { x: 1770, type: "spike", width: 96 },
+      { x: 2220, type: "gate" },
+      { x: 2600, type: "block" },
+      { x: 3000, type: "drone" },
+      { x: 3410, type: "shard" },
+      { x: 3790, type: "gate" },
+      { x: 4180, type: "block" },
+      { x: 4580, type: "spike", width: 96 },
+      { x: 5010, type: "drone" },
+      { x: 5420, type: "block" },
+      { x: 5820, type: "shard", width: 96 },
+      { x: 6260, type: "gate" }
+    ],
+    echoes: [
+      { x: 850, y: 296 },
+      { x: 1580, y: 282 },
+      { x: 2450, y: 300 },
+      { x: 3340, y: 286 },
+      { x: 4230, y: 298 },
+      { x: 5100, y: 282 },
+      { x: 6000, y: 294 }
+    ]
+  },
+  {
+    name: "Tidal Archive",
+    subtitle: "The flooded memory",
+    bpm: 144,
+    speed: 360,
+    beats: 46,
+    palette: {
+      skyTop: "#10202b",
+      skyMid: "#173d4a",
+      skyBottom: "#31545b",
+      skyline: ["#21404b", "#1a3542", "#182d3b"],
+      ground: "#102631",
+      accent: "#7ce6dc",
+      hazard: "#f38f96",
+      hazardEdge: "#ffc4ae",
+      block: "#dfbd75",
+      blockEdge: "#fff0b0",
+      star: "#d4f4ed"
+    },
+    obstacles: [
+      { x: 610, type: "shard" },
+      { x: 960, type: "gate" },
+      { x: 1310, type: "block" },
+      { x: 1680, type: "shard", width: 96 },
+      { x: 2130, type: "drone" },
+      { x: 2500, type: "gate" },
+      { x: 2880, type: "block" },
+      { x: 3280, type: "spike", width: 96 },
+      { x: 3690, type: "drone" },
+      { x: 4080, type: "gate" },
+      { x: 4460, type: "spike" },
+      { x: 4840, type: "block" },
+      { x: 5220, type: "drone" },
+      { x: 5610, type: "shard", width: 96 },
+      { x: 6030, type: "gate" },
+      { x: 6440, type: "block" }
+    ],
+    echoes: [
+      { x: 790, y: 290 },
+      { x: 1510, y: 278 },
+      { x: 2320, y: 298 },
+      { x: 3130, y: 284 },
+      { x: 3940, y: 296 },
+      { x: 4750, y: 282 },
+      { x: 5560, y: 298 },
+      { x: 6360, y: 286 }
+    ]
+  },
+  {
+    name: "Aurora Relay",
+    subtitle: "The skywide signal",
+    bpm: 152,
+    speed: 380,
+    beats: 48,
+    palette: {
+      skyTop: "#151932",
+      skyMid: "#252d56",
+      skyBottom: "#394b66",
+      skyline: ["#283754", "#222e4b", "#1c2943"],
+      ground: "#131b30",
+      accent: "#9ce8ff",
+      hazard: "#ff82bc",
+      hazardEdge: "#ffd0e8",
+      block: "#ffcd76",
+      blockEdge: "#fff0b2",
+      star: "#e5f4ff"
+    },
+    obstacles: [
+      { x: 600, type: "spike" },
+      { x: 980, type: "gate" },
+      { x: 1370, type: "drone" },
+      { x: 1770, type: "spike", width: 96 },
+      { x: 2190, type: "block" },
+      { x: 2590, type: "shard" },
+      { x: 3000, type: "drone" },
+      { x: 3400, type: "gate" },
+      { x: 3790, type: "spike", width: 96 },
+      { x: 4210, type: "block" },
+      { x: 4630, type: "drone" },
+      { x: 5040, type: "shard" },
+      { x: 5460, type: "gate" },
+      { x: 5860, type: "spike" },
+      { x: 6260, type: "drone" },
+      { x: 6660, type: "block" }
+    ],
+    echoes: [
+      { x: 770, y: 288 },
+      { x: 1510, y: 296 },
+      { x: 2270, y: 280 },
+      { x: 3030, y: 294 },
+      { x: 3790, y: 282 },
+      { x: 4550, y: 298 },
+      { x: 5310, y: 284 },
+      { x: 6070, y: 296 },
+      { x: 6750, y: 282 }
+    ]
   }
 ];
 

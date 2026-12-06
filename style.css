@@ -13,7 +13,7 @@
 
 body {
   margin: 0;
-  min-width: 320px;
+  min-width: 0;
   color: var(--ink);
   background:
     radial-gradient(ellipse at 74% 14%, rgba(32, 71, 89, .18), transparent 34rem),
@@ -58,7 +58,7 @@ h1 span, .section-heading h2 span { color: var(--mint); }
 .intro-tags span:first-child { color: #e6b07f; }
 
 .game-shell { min-width: 0; overflow: hidden; border: 1px solid rgba(148, 185, 196, .2); border-radius: 5px; background: #10192a; box-shadow: 0 25px 90px rgba(0, 0, 0, .34), 0 0 45px rgba(67, 143, 143, .05); }
-.game-shell:fullscreen { width: 100vw; height: 100dvh; max-width: none; display: flex; flex-direction: column; border: 0; border-radius: 0; background: #0c1221; box-shadow: none; }
+.game-shell:fullscreen { width: 100vw; height: 100vh; height: 100dvh; max-width: none; display: flex; flex-direction: column; border: 0; border-radius: 0; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); background: #0c1221; box-shadow: none; }
 .game-shell:fullscreen .canvas-wrap { min-height: 0; flex: 1; display: grid; place-items: center; aspect-ratio: auto; background: radial-gradient(ellipse at center, #182843, #0c1221 76%); }
 .game-shell:fullscreen canvas { width: 100%; height: 100%; object-fit: contain; }
 .game-shell:fullscreen .district-picker { display: none; }
@@ -116,7 +116,7 @@ kbd { padding: 3px 5px; border: 1px solid #344354; border-radius: 2px; color: #c
 .district-state { color: var(--mint); font: 6px "DM Mono", Consolas, monospace; letter-spacing: .07em; }
 .district-option:not(:disabled) .district-state { color: #718594; }
 .district-option.cleared .district-state { color: #e9ab70; }
-.shop-dialog { width: min(520px, calc(100vw - 28px)); max-height: min(650px, calc(100dvh - 28px)); padding: 22px; border: 1px solid rgba(134, 245, 223, .28); border-radius: 5px; color: var(--ink); background: linear-gradient(145deg, #18253b, #101728); box-shadow: 0 24px 90px rgba(0,0,0,.65); }
+.shop-dialog { width: min(520px, calc(100vw - 28px)); max-height: min(650px, calc(100vh - 28px)); max-height: min(650px, calc(100dvh - 28px)); overflow-y: auto; padding: 22px; border: 1px solid rgba(134, 245, 223, .28); border-radius: 5px; color: var(--ink); background: linear-gradient(145deg, #18253b, #101728); box-shadow: 0 24px 90px rgba(0,0,0,.65); }
 .shop-dialog::backdrop { background: rgba(5, 9, 17, .78); backdrop-filter: blur(7px); }
 .shop-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; }
 .shop-header h2 { margin: 8px 0 0; font-size: 25px; letter-spacing: -.05em; }

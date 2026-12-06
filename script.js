@@ -39,6 +39,7 @@ const SKINS = [
   const groundY = 420;
   const playerX = 174;
   const playerSize = 42;
+  const playerHitboxSize = 32;
   let state = "menu";
   let selectedLevelIndex = 0;
   let activeLevel = LEVELS[selectedLevelIndex];
@@ -62,6 +63,7 @@ const SKINS = [
     cleared: [],
     sound: false,
     bestEcho: {},
+    bestProgress: {},
     selected: 0,
     currency: 0,
     ownedSkins: ["mint"],
@@ -83,13 +85,28 @@ const SKINS = [
       const ownedSkins = Array.isArray(parsed.ownedSkins)
         ? Array.from(new Set(["mint", ...parsed.ownedSkins.filter((id) => SKINS.some((skin) => skin.id === id))]))
         : ["mint"];
+      const cleared = Array.isArray(parsed.cleared)
+        ? parsed.cleared.filter((index) => Number.isInteger(index) && index >= 0 && index < LEVELS.length)
+        : [];
+      const bestProgress = {};
+      if (parsed.bestProgress && typeof parsed.bestProgress === "object") {
+        Object.entries(parsed.bestProgress).forEach(([index, progress]) => {
+          const levelIndex = Number(index);
+          const value = Number(progress);
+          if (Number.isInteger(levelIndex) && levelIndex >= 0 && levelIndex < LEVELS.length && Number.isFinite(value)) {
+            bestProgress[levelIndex] = Math.max(0, Math.min(100, Math.floor(value)));
+          }
+        });
+      }
+      cleared.forEach((index) => {
+        bestProgress[index] = Math.max(bestProgress[index] || 0, 100);
+      });
       saveData = {
         unlocked,
-        cleared: Array.isArray(parsed.cleared)
-          ? parsed.cleared.filter((index) => Number.isInteger(index) && index >= 0 && index < LEVELS.length)
-          : [],
+        cleared,
         sound: parsed.sound === true,
         bestEcho: parsed.bestEcho && typeof parsed.bestEcho === "object" ? parsed.bestEcho : {},
+        bestProgress,
         selected: Math.max(0, Math.min(Math.floor(Number(parsed.selected) || 0), unlocked - 1)),
         currency: Math.max(0, Math.min(9999999, Math.floor(Number(parsed.currency) || 0))),
         ownedSkins,
@@ -186,7 +203,16 @@ const SKINS = [
       button.disabled = !unlocked || inRun;
       button.setAttribute("aria-pressed", String(index === selectedLevelIndex));
       button.setAttribute("aria-label", `${level.name}${unlocked ? "" : ", locked"}`);
-      const stateLabel = !unlocked ? "LOCKED" : inRun && index === selectedLevelIndex ? "IN RUN" : cleared ? `BEST ${saveData.bestEcho[index] || 0}` : "PLAY";
+      const bestProgress = saveData.bestProgress[index] || 0;
+      const stateLabel = !unlocked
+        ? "LOCKED"
+        : inRun && index === selectedLevelIndex
+          ? "IN RUN"
+          : cleared
+            ? `BEST ${bestProgress || 100}%`
+            : bestProgress > 0
+              ? `BEST ${bestProgress}%`
+              : "PLAY";
       button.innerHTML = `<span class="district-number">${String(index + 1).padStart(2, "0")}</span><span class="district-option-copy"><strong>${level.name}</strong><small>${level.bpm} BPM · ${unlocked ? level.subtitle : "CLEAR THE PREVIOUS DISTRICT"}</small></span><span class="district-state">${stateLabel}</span>`;
       button.addEventListener("click", () => selectLevel(index));
       levelSelect.append(button);
@@ -255,11 +281,16 @@ const SKINS = [
     const skin = selectedSkin();
     ctx.save();
     ctx.translate(x + playerSize / 2, y + playerSize / 2);
-    ctx.rotate(state === "playing" ? elapsed * 2.4 : 0.15);
+    ctx.rotate(playerRotation());
     ctx.shadowColor = resonanceTimer > 0 ? "#fff0a5" : skin.color;
     ctx.shadowBlur = resonanceTimer > 0 ? 28 : 15;
     ctx.fillStyle = resonanceTimer > 0 ? "#fff0a5" : skin.color;
-    ctx.fillRect(-playerSize / 2, -playerSize / 2, playerSize, playerSize);
+    ctx.strokeStyle = ctx.fillStyle;
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-20, -20, 40, 40);
+    ctx.globalAlpha = 1;
+    ctx.fillRect(-playerHitboxSize / 2, -playerHitboxSize / 2, playerHitboxSize, playerHitboxSize);
     ctx.shadowBlur = 0;
     ctx.fillStyle = "#142238";
     ctx.fillRect(-10, -7, 5, 6);
@@ -462,6 +493,7 @@ const SKINS = [
     echoCountLabel.textContent = "00";
     lastBeat = -1;
     overlay.classList.add("hidden");
+    canvas.focus({ preventScroll: true });
     renderLevelPicker();
     pauseButton.textContent = "Pause";
     pauseButton.setAttribute("aria-label", "Pause game");
@@ -485,6 +517,8 @@ const SKINS = [
 
   function pauseGame() {
     if (state === "playing") {
+      recordBestProgress();
+      persistSave();
       state = "paused";
       showOverlay("Signal held", "Take a breath. Your run is right where you left it.", "Resume run");
       renderLevelPicker();
@@ -496,6 +530,8 @@ const SKINS = [
   }
 
   function crash() {
+    recordBestProgress();
+    persistSave();
     state = "crashed";
     renderLevelPicker();
     if (audioEnabled) playTone(110, 0.22, 0.06);
@@ -503,6 +539,7 @@ const SKINS = [
   }
 
   function completeLevel() {
+    recordBestProgress();
     state = "complete";
     if (!saveData.cleared.includes(selectedLevelIndex)) saveData.cleared.push(selectedLevelIndex);
     saveData.bestEcho[selectedLevelIndex] = Math.max(Number(saveData.bestEcho[selectedLevelIndex]) || 0, echoCount);
@@ -514,60 +551,75 @@ const SKINS = [
     updateLevelDisplay();
     showOverlay(
       "Signal restored",
-      hasNext ? `${activeLevel.name} is unlocked. The city is coming back online.` : "All three districts are singing again. The city is yours.",
+      hasNext ? `${activeLevel.name} is unlocked. The city is coming back online.` : `All ${LEVELS.length} districts are singing again. The city is yours.`,
       hasNext ? `Enter ${activeLevel.name}` : "Run it again"
     );
   }
 
-  function intersects(ax, ay, aw, ah, bx, by, bw, bh) {
-    return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+  function playerRotation() {
+    return state === "playing" ? elapsed * 2.4 : 0.15;
   }
 
-  function boxIntersectsTriangle(box, triangle) {
-    const corners = [
-      { x: box.x, y: box.y },
-      { x: box.x + box.w, y: box.y },
-      { x: box.x + box.w, y: box.y + box.h },
-      { x: box.x, y: box.y + box.h }
+  function rectanglePolygon(x, y, width, height) {
+    return [
+      { x, y },
+      { x: x + width, y },
+      { x: x + width, y: y + height },
+      { x, y: y + height }
     ];
-    const polygons = [corners, triangle];
+  }
+
+  function playerCollisionPolygon() {
+    const centerX = playerX + playerSize / 2;
+    const centerY = playerY + playerSize / 2;
+    const halfSize = playerHitboxSize / 2;
+    const cosine = Math.cos(playerRotation());
+    const sine = Math.sin(playerRotation());
+    return [
+      { x: -halfSize, y: -halfSize },
+      { x: halfSize, y: -halfSize },
+      { x: halfSize, y: halfSize },
+      { x: -halfSize, y: halfSize }
+    ].map((point) => ({
+      x: centerX + point.x * cosine - point.y * sine,
+      y: centerY + point.x * sine + point.y * cosine
+    }));
+  }
+
+  function polygonsIntersect(first, second) {
+    const polygons = [first, second];
     for (const polygon of polygons) {
       for (let index = 0; index < polygon.length; index += 1) {
         const start = polygon[index];
         const end = polygon[(index + 1) % polygon.length];
         const axisX = end.y - start.y;
         const axisY = start.x - end.x;
-        let boxMin = Infinity;
-        let boxMax = -Infinity;
-        let triangleMin = Infinity;
-        let triangleMax = -Infinity;
-
-        corners.forEach((point) => {
-          const projection = point.x * axisX + point.y * axisY;
-          boxMin = Math.min(boxMin, projection);
-          boxMax = Math.max(boxMax, projection);
-        });
-        triangle.forEach((point) => {
-          const projection = point.x * axisX + point.y * axisY;
-          triangleMin = Math.min(triangleMin, projection);
-          triangleMax = Math.max(triangleMax, projection);
-        });
-        if (boxMax <= triangleMin || triangleMax <= boxMin) return false;
+        const firstProjection = first.map((point) => point.x * axisX + point.y * axisY);
+        const secondProjection = second.map((point) => point.x * axisX + point.y * axisY);
+        if (Math.max(...firstProjection) <= Math.min(...secondProjection)
+          || Math.max(...secondProjection) <= Math.min(...firstProjection)) return false;
       }
     }
     return true;
   }
 
-  function circleIntersectsBox(centerX, centerY, radius, box) {
-    const nearestX = Math.max(box.x, Math.min(centerX, box.x + box.w));
-    const nearestY = Math.max(box.y, Math.min(centerY, box.y + box.h));
-    const dx = centerX - nearestX;
-    const dy = centerY - nearestY;
+  function circleIntersectsPlayer(centerX, centerY, radius) {
+    const playerCenterX = playerX + playerSize / 2;
+    const playerCenterY = playerY + playerSize / 2;
+    const cosine = Math.cos(playerRotation());
+    const sine = Math.sin(playerRotation());
+    const offsetX = centerX - playerCenterX;
+    const offsetY = centerY - playerCenterY;
+    const localX = offsetX * cosine + offsetY * sine;
+    const localY = -offsetX * sine + offsetY * cosine;
+    const halfSize = playerHitboxSize / 2;
+    const dx = localX - Math.max(-halfSize, Math.min(localX, halfSize));
+    const dy = localY - Math.max(-halfSize, Math.min(localY, halfSize));
     return dx * dx + dy * dy < radius * radius;
   }
 
   function checkCollision() {
-    const box = { x: playerX + 8, y: playerY + 8, w: 26, h: 26 };
+    const playerPolygon = playerCollisionPolygon();
     for (const obstacle of activeLevel.obstacles) {
       const x = playerX + obstacle.x - distance;
       if (obstacle.type === "spike" || obstacle.type === "shard") {
@@ -580,21 +632,21 @@ const SKINS = [
             { x: baseX + 24, y: groundY - spikeHeight },
             { x: baseX + 48, y: groundY }
           ];
-          if (boxIntersectsTriangle(box, triangle)) {
+          if (polygonsIntersect(playerPolygon, triangle)) {
             crash();
             return;
           }
         }
       } else if (obstacle.type === "drone") {
         const droneY = groundY - 142 + Math.sin(elapsed * 2.2 + obstacle.x) * 12;
-        if (circleIntersectsBox(x + 20, droneY, 12, box)) {
+        if (circleIntersectsPlayer(x + 20, droneY, 16)) {
           crash();
           return;
         }
       } else {
         const obstacleHeight = obstacle.type === "gate" ? 72 : 54;
         const obstacleWidth = obstacle.type === "gate" ? 34 : 46;
-        if (intersects(box.x, box.y, box.w, box.h, x, groundY - obstacleHeight, obstacleWidth, obstacleHeight)) {
+        if (polygonsIntersect(playerPolygon, rectanglePolygon(x, groundY - obstacleHeight, obstacleWidth, obstacleHeight))) {
           crash();
           return;
         }
@@ -624,6 +676,11 @@ const SKINS = [
     const progress = Math.min(100, Math.floor((distance / getLevelLength(activeLevel)) * 100));
     progressBar.style.width = `${progress}%`;
     progressText.textContent = `${String(progress).padStart(2, "0")}%`;
+  }
+
+  function recordBestProgress() {
+    const progress = Math.min(100, Math.floor((distance / getLevelLength(activeLevel)) * 100));
+    saveData.bestProgress[selectedLevelIndex] = Math.max(saveData.bestProgress[selectedLevelIndex] || 0, progress);
   }
 
   function playTone(frequency, duration, volume) {
@@ -778,6 +835,7 @@ const SKINS = [
     jump();
   });
   window.addEventListener("keydown", (event) => {
+    if (shopDialog.open || (event.target instanceof Element && event.target.closest("button, a, input, select, textarea, [contenteditable='true']"))) return;
     if (["Space", "ArrowUp", "KeyW"].includes(event.code)) {
       event.preventDefault();
       if (!event.repeat) {
