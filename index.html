@@ -3,9 +3,121 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
+    <meta name="theme-color" content="#11172a" />
+    <meta name="description" content="LUMA//LINE — a rhythm runner in a city that hums." />
+    <title>LUMA//LINE — First Transmission</title>
     <link rel="stylesheet" href="style.css" />
+    <script src="levels.js" defer></script>
     <script src="script.js" defer></script>
   </head>
-  <body></body>
+  <body>
+    <main class="page-shell">
+      <header class="topbar">
+        <a class="wordmark" href="#" aria-label="Luma Line home"><span class="mark">L</span>LUMA<span class="slash">//</span>LINE</a>
+        <div class="top-note"><span class="live-dot"></span> FIRST TRANSMISSION <span class="top-divider">/</span> PLAYABLE BUILD</div>
+        <div class="top-actions">
+          <span class="wallet" aria-label="Echo shards"><span aria-hidden="true">◇</span><b id="currency-count">0</b></span>
+          <a class="stage-link" href="#blueprint">THE BLUEPRINT <span aria-hidden="true">↓</span></a>
+        </div>
+      </header>
+
+      <section class="intro">
+        <div class="intro-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span> A RHYTHM-RUNNER CONCEPT</p>
+          <h1>Find your<br /><span>own frequency.</span></h1>
+          <p class="intro-text">The city has gone quiet. One little signal-skater can bring it back — one perfectly timed leap at a time.</p>
+          <div class="intro-tags"><span id="hero-level-tag">01 / NEON HARBOR</span><span><b id="hero-bpm-value">96</b> BPM</span><span>NO AUTO-JUMP</span></div>
+        </div>
+        <div class="game-shell" aria-label="Playable Luma Line prototype">
+          <div class="game-topline">
+            <div class="level-name"><span id="level-index" class="level-index">01</span><div><strong id="level-title">NEON HARBOR</strong><small id="level-subtitle">THE QUIET DISTRICT</small></div></div>
+            <div class="progress-readout"><span id="progress-text">00%</span><div class="progress-track"><span id="progress-fill"></span></div></div>
+            <div class="beat-readout"><span id="beat-indicator" class="beat-lamp"></span><span id="bpm-value">96</span><small>BPM</small><span class="echo-count">ECHO <b id="echo-count">00</b></span></div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="game" width="960" height="540" aria-label="Game scene. Press Space, Up, W, or tap to jump."></canvas>
+            <div class="rotate-hint">ROTATE YOUR PHONE FOR THE WIDEST VIEW</div>
+            <div id="game-overlay" class="game-overlay">
+              <div class="overlay-orbit orbit-one"></div><div class="overlay-orbit orbit-two"></div>
+              <div class="overlay-content">
+                <p class="eyebrow overlay-eyebrow"><span class="live-dot"></span> THE SIGNAL IS YOURS</p>
+                <h2 id="overlay-title">LUMA<span>//</span>LINE</h2>
+                <p id="overlay-text">A city-sized rhythm. One skater. Jump with the beat to catch a resonance leap.</p>
+                <button id="start-button" class="primary-button">Start transmission <span aria-hidden="true">↗</span></button>
+                <p class="overlay-hint">SPACE / ↑ / W / TAP TO JUMP</p>
+              </div>
+            </div>
+          </div>
+          <div class="game-controls">
+            <div class="control-hint"><kbd>SPACE</kbd><span>JUMP</span><i></i><kbd>P</kbd><span>PAUSE</span><i></i><kbd>R</kbd><span>RESTART</span></div>
+            <div class="control-actions">
+              <button id="shop-button" class="quiet-button">Skins</button>
+              <button id="sound-button" class="quiet-button" aria-pressed="false">Sound off</button>
+              <button id="pause-button" class="quiet-button" aria-label="Pause game">Pause</button>
+              <button id="fullscreen-button" class="quiet-button" aria-label="Enter full screen">Full screen</button>
+            </div>
+          </div>
+          <div class="district-picker">
+            <div class="picker-heading"><span>CHOOSE A DISTRICT</span><span id="save-status" role="status">PROGRESS SAVES ON THIS DEVICE</span></div>
+            <div id="level-select" class="level-select" aria-label="District selection"></div>
+          </div>
+          <dialog id="shop-dialog" class="shop-dialog" aria-labelledby="shop-title">
+            <div class="shop-header">
+              <div><p class="eyebrow"><span class="eyebrow-line"></span> MICA'S LOADOUT</p><h2 id="shop-title">Signal skins</h2></div>
+              <button id="shop-close" class="quiet-button" aria-label="Close skin shop">Close</button>
+            </div>
+            <p class="shop-intro">Collect Echo shards on a run. Every skin changes Mica's glow and trail.</p>
+            <div id="skin-grid" class="skin-grid"></div>
+          </dialog>
+        </div>
+      </section>
+
+      <section id="blueprint" class="blueprint">
+        <div class="section-heading">
+          <div><p class="eyebrow"><span class="eyebrow-line"></span> THE VISUAL BLUEPRINT</p><h2>A small world, <span>a loud pulse.</span></h2></div>
+          <p>Stage 03–05 / Full playable build<br />Three districts. One rising signal.</p>
+        </div>
+        <div class="blueprint-grid">
+          <article class="blueprint-card menu-card">
+            <div class="card-label">01 <span>MAIN MENU</span></div>
+            <div class="mini-menu-art"><div class="mini-orbit"></div><span class="mini-title">LUMA<span>//</span>LINE</span><span class="mini-button">TUNE IN&nbsp; ↗</span><span class="mini-caption">AN AFTER-HOURS RHYTHM RUNNER</span></div>
+            <p>Quietly cinematic title screen. A living skyline and one bright signal pull you into the run.</p>
+          </article>
+          <article class="blueprint-card player-card">
+            <div class="card-label">02 <span>THE SIGNAL-SKATER</span></div>
+            <div class="player-showcase"><div class="player-glow"></div><div class="player-sprite"><i></i><i></i><b></b></div><div class="sprite-label">MICA / SIGNAL RUNNER</div></div>
+            <p>A compact courier-bot, built from soft light and hard angles. The warm gold flash means a beat-perfect leap.</p>
+          </article>
+          <article class="blueprint-card palette-card">
+            <div class="card-label">03 <span>LIGHT & ATMOSPHERE</span></div>
+            <div class="palette-art"><span class="swatch swatch-deep"></span><span class="swatch swatch-mid"></span><span class="swatch swatch-mint"></span><span class="swatch swatch-coral"></span><span class="swatch swatch-gold"></span><div class="palette-horizon"></div></div>
+            <p>Midnight indigo, sea-glass mint, signal coral and warm amber. Rain-soft skylines keep the action readable.</p>
+          </article>
+          <article class="blueprint-card level-card">
+            <div class="card-label">04 <span>FIRST LEVEL / 40 BEATS</span></div>
+            <div class="level-art">
+              <span class="layout-start">START</span><span class="layout-end">EXIT</span>
+              <span class="layout-spike spike-a"></span><span class="layout-spike spike-b"></span><span class="layout-spike spike-c"></span>
+              <span class="layout-block block-a"></span><span class="layout-block block-b"></span>
+              <span class="layout-player"></span><span class="layout-line"></span>
+              <div class="beat-markers"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+            <div class="level-legend"><span>— RUN</span><span class="legend-spike">▲ SPIKE</span><span class="legend-block">■ BLOCK</span></div>
+            <p>Neon Harbor opens wide, teaches one hazard at a time, then layers a double-spike and block sequence.</p>
+          </article>
+          <article class="blueprint-card mechanic-card">
+            <div class="card-label">05 <span>THE RESONANCE LEAP</span></div>
+            <div class="resonance-art"><span class="resonance-ring ring-a"></span><span class="resonance-ring ring-b"></span><div class="resonance-dot"></div><div class="resonance-wave"></div><span class="resonance-caption">LAND ON THE DOWNBEAT</span></div>
+            <p>Every jump works. Hit the 96 BPM downbeat and Mica gets a little more lift, a halo and a satisfying chime.</p>
+          </article>
+          <article class="blueprint-card progression-card">
+            <div class="card-label">06 <span>THREE DISTRICTS / RISING HEAT</span></div>
+            <div class="districts"><div class="district active"><b>01</b><span>NEON HARBOR</span><i>LEARN THE PULSE</i></div><div class="district"><b>02</b><span>GLASS GARDEN</span><i>SHARDS & GATES</i></div><div class="district"><b>03</b><span>HIGH VOLTAGE</span><i>MOVING DRONES</i></div></div>
+            <p>Each district changes its tempo, palette and hazard vocabulary so the challenge grows through new patterns.</p>
+          </article>
+        </div>
+      </section>
+      <footer class="footer"><span>LUMA//LINE — PLAYABLE BUILD 0.2</span><span>AN ORIGINAL RHYTHM PLATFORMER <b>✳</b></span></footer>
+    </main>
+  </body>
 </html>
